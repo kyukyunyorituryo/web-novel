@@ -1,0 +1,51 @@
+---
+const {
+  title,
+  description,
+  ogpimage,
+} = Astro.props;
+
+import { siteConfig } from "../config/site";
+// サイト共通設定
+const site = siteConfig
+
+const metaDescription = description || site.description;
+const defaultTitle = site.title;
+const metaImage = ogpimage || site.icon;
+const fullTitle = defaultTitle ? `${title} | ${defaultTitle}` : title;
+---
+<meta charset="utf-8" />
+<title>{fullTitle}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="description" content={metaDescription} />
+
+<meta property="og:title" content={title} />
+<meta property="og:description" content={metaDescription} />
+<meta property="og:type" content="website" />
+<meta property="og:image" content={metaImage} />
+
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:creator" content={site.twitter} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={metaDescription} />
+<meta name="twitter:image" content={metaImage} />
+<link
+  rel="alternate"
+  type="application/rss+xml"
+  title="RSS"
+  href={`${import.meta.env.BASE_URL}rss.xml`}
+/>
+  <link
+    rel="icon"
+    href={`${import.meta.env.BASE_URL}favicon.ico`}
+  />
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-J8FW91ELEL"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-J8FW91ELEL');
+  </script>
+<slot />

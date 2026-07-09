@@ -1,0 +1,236 @@
+---
+import fs from "node:fs/promises";
+import path from "node:path";
+import matter from "gray-matter";
+
+import "../../../styles/aozora.css";
+import "../../../styles/global.css";
+
+import Reader
+  from "../../../components/Reader.astro";
+
+import ReaderControls
+  from "../../../components/ReaderControls.astro";
+import {
+  AozoraText2Html
+} from "../../../lib/aozora.js";
+const base = import.meta.env.BASE_URL;
+
+export async function getStaticPaths() {
+
+  const novelsDir = path.join(
+    process.cwd(),
+    "src",
+    "content",
+    "novels"
+  );
+
+  const novels = await fs.readdir(
+    novelsDir,
+    { withFileTypes: true }
+  );
+
+  const paths = [];
+
+  for (const novel of novels) {
+
+    if (!novel.isDirectory()) {
+      continue;
+    }
+
+    const novelDir = path.join(
+      novelsDir,
+      novel.name
+    );
+
+    const files = await fs.readdir(
+      novelDir
+    );
+
+    for (const file of files) {
+
+      if (!/^\d+\.txt$/.test(file)) {
+        continue;
+      }
+
+      paths.push({
+        params: {
+          novel: novel.name,
+          episode: file.replace(
+            /\.txt$/,
+            ""
+          )
+        }
+      });
+    }
+  }
+
+  return paths;
+}
+
+const { novel, episode } =
+  Astro.params;
+
+const novelDir = path.join(
+  process.cwd(),
+  "src",
+  "content",
+  "novels",
+  novel
+);
+
+const meta = JSON.parse(
+  await fs.readFile(
+    path.join(
+      novelDir,
+      "novel.json"
+    ),
+    "utf-8"
+  )
+);
+
+const filePath = path.join(
+  novelDir,
+  `${episode}.txt`
+);
+
+const raw = await fs.readFile(
+  filePath,
+  "utf-8"
+);
+
+const { data, content } =
+  matter(raw);
+
+const html =
+  AozoraText2Html(content);
+
+const episodeNo =
+  parseInt(episode, 10);
+
+const prevEpisode =
+  String(episodeNo - 1)
+    .padStart(4, "0");
+
+const nextEpisode =
+  String(episodeNo + 1)
+    .padStart(4, "0");
+
+let hasPrev = false;
+let hasNext = false;
+
+try {
+  await fs.access(
+    path.join(
+      novelDir,
+      `${prevEpisode}.txt`
+    )
+  );
+  hasPrev = true;
+} catch {}
+
+try {
+  await fs.access(
+    path.join(
+      novelDir,
+      `${nextEpisode}.txt`
+    )
+  );
+  hasNext = true;
+} catch {}
+---
+
+<html lang="ja" id="reader-root" data-theme="light" data-direction="vertical" data-font="sans">
+
+<head>
+  <meta charset="UTF-8" />
+
+  <title>
+    {data.title}
+    - {meta.title}
+  </title>
+</head>
+
+
+<body class="h-screen w-screen">
+<header>
+
+
+
+</header>
+  <ReaderControls
+    slot="controls"
+  />
+
+
+<Reader
+  title={data.title}
+  author={meta.author}
+  updated={data.updated}
+  html={html}
+>
+
+  <nav class="episode-nav">
+
+  {data.chapter && (
+    <p>
+      {data.chapter}
+    </p>
+  )}
+    {
+      hasPrev && (
+        <a
+          href={`${base}books/${novel}/${prevEpisode}`}
+        >
+          ← 前話
+        </a>
+      )
+    }
+
+    <a href={`${base}books/${novel}/`}>
+      目次
+    </a>
+
+    {
+      hasNext && (
+        <a
+          href={`${base}books/${novel}/${nextEpisode}`}
+        >
+          次話 →
+        </a>
+      )
+    }
+
+  </nav>
+
+</Reader>
+  <!-- コントローラー部分だけは常に横書き・左から右のルールを強制するスタイル -->
+  <style>
+    .horizontal-forced {
+      writing-mode: horizontal-tb !important;
+      direction: ltr !important;
+    }
+  </style>
+
+</body>
+
+</html>
+
+<style>
+.episode-nav {
+  margin-top: 3rem;
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+}
+
+</style>
+<script>
+
+  import {
+    initReader
+  } from
+    "../../../components/ReaderClient.js";
+
+  initReader();
+</script>

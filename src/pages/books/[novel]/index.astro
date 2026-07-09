@@ -1,0 +1,204 @@
+---
+import fs from "node:fs/promises";
+import path from "node:path";
+import matter from "gray-matter";
+import "../../../styles/global.css";
+import Layout from "../../../components/Layout.astro";
+const base = import.meta.env.BASE_URL;
+
+export async function getStaticPaths() {
+
+  const novelsDir = path.join(
+    process.cwd(),
+    "src",
+    "content",
+    "novels"
+  );
+
+  const entries = await fs.readdir(
+    novelsDir,
+    { withFileTypes: true }
+  );
+
+  return entries
+    .filter(entry => entry.isDirectory())
+    .map(entry => ({
+      params: {
+        novel: entry.name
+      }
+    }));
+}
+
+const { novel } = Astro.params;
+
+const novelDir = path.join(
+  process.cwd(),
+  "src",
+  "content",
+  "novels",
+  novel
+);
+const meta = JSON.parse(
+  await fs.readFile(
+    path.join(novelDir, "novel.json"),
+    "utf-8"
+  )
+);
+
+const files = (
+  await fs.readdir(novelDir)
+)
+.filter(file => /^\d+\.txt$/.test(file))
+.sort();
+
+const episodes = await Promise.all(
+  files.map(async (file) => {
+
+    const raw = await fs.readFile(
+      path.join(novelDir, file),
+      "utf-8"
+    );
+
+    const { data } = matter(raw);
+
+    return {
+      slug: file.replace(".txt", ""),
+      chapter: data.chapter ?? "",
+      title: data.title ?? "",
+      published: data.published ?? "",
+    };
+  })
+);
+
+const chapters = {};
+
+for (const ep of episodes) {
+
+  if (!chapters[ep.chapter]) {
+    chapters[ep.chapter] = [];
+  }
+
+  chapters[ep.chapter].push(ep);
+}
+---
+
+<Layout
+  title={meta.title}
+  description={meta.description}
+  ogpimage="https://kyukyunyorituryo.github.io/kindle_sale/densho512.png"
+>
+
+<div class="max-w-4xl mx-auto px-4 py-8">
+
+  <article
+    class="bg-white rounded-2xl shadow-sm p-8"
+  >
+
+    <h1
+      class="text-4xl font-bold mb-4"
+    >
+      {meta.title}
+    </h1>
+
+    <div
+      class="flex flex-wrap gap-4 text-sm text-slate-500 mb-6"
+    >
+      <span>作者：{meta.author}</span>
+
+      <span
+        class:list={[
+          "px-3 py-1 rounded-full text-xs font-medium",
+          meta.status === "completed"
+            ? "bg-green-100 text-green-700"
+            : "bg-blue-100 text-blue-700"
+        ]}
+      >
+        {
+          meta.status === "completed"
+            ? "完結"
+            : "連載中"
+        }
+      </span>
+    </div>
+
+    {meta.description && (
+      <p
+        class="leading-8 text-slate-700"
+      >
+        {meta.description}
+      </p>
+    )}
+
+  </article>
+
+  <section class="mt-10">
+
+    <h2
+      class="text-2xl font-bold mb-6"
+    >
+      目次
+    </h2>
+
+    {
+      Object.entries(chapters).map(
+        ([chapter, eps]) => (
+          <section
+            class="bg-white rounded-2xl shadow-sm p-6 mb-6"
+          >
+
+            <h3
+              class="text-xl font-bold border-b pb-3 mb-4"
+            >
+              {chapter}
+            </h3>
+
+            <ol class="space-y-2">
+
+              {
+                eps.map(ep => (
+
+                  <li>
+
+                    <a
+                      href={`${base}books/${novel}/${ep.slug}`}
+                      class="
+                        flex
+                        justify-between
+                        items-center
+                        rounded-lg
+                        px-4
+                        py-3
+                        hover:bg-slate-50
+                        transition
+                      "
+                    >
+
+                      <span>
+                        {ep.title}
+                      </span>
+
+                      <span
+                        class="text-sm text-slate-400"
+                      >
+                        {ep.published}
+                      </span>
+
+                    </a>
+
+                  </li>
+
+                ))
+              }
+
+            </ol>
+
+          </section>
+        )
+      )
+    }
+
+  </section>
+
+</div>
+
+</Layout>

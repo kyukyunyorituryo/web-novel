@@ -1,0 +1,50 @@
+---
+const {
+  title,
+  author,
+  updated,
+  html
+} = Astro.props;
+---
+
+<main
+  id="viewer"
+  class="h-screen w-screen overflow-x-auto overflow-y-hidden"
+>
+  <div
+    id="viewer-content"
+    class="bg-card p-12 rounded-3xl shadow-xl transition-all duration-300"
+  >
+
+    <header
+      id="viewer-header"
+      class="border-mix pb-4 mb-8"
+    >
+      <h1 class="text-4xl font-bold tracking-wide mb-4">
+        {title}
+      </h1>
+
+      <div class="text-sm text-slate-500">
+        <p class="mb-2">
+          作者：{author}
+        </p>
+
+        {updated && (
+          <p>
+            更新日：{updated}
+          </p>
+        )}
+      </div>
+    </header>
+
+    <article
+      id="viewer-article"
+      class="leading-[2.4] tracking-wide selection:bg-blue-200"
+    >
+      <Fragment set:html={html} />
+    </article>
+
+    <slot />
+
+  </div>
+</main>

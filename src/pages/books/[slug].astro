@@ -1,0 +1,97 @@
+---
+import fs from "node:fs/promises";
+import path from "node:path";
+import matter from "gray-matter";
+import "../../styles/global.css";
+
+import "../../styles/aozora.css";
+import Reader
+  from "../../components/Reader.astro";
+
+import ReaderControls
+  from "../../components/ReaderControls.astro";
+import {
+  AozoraText2Html
+} from "../../lib/aozora.js";
+
+export async function getStaticPaths() {
+
+  const novelsDir = path.join(
+    process.cwd(),
+    "src",
+    "content",
+    "novels"
+  );
+
+  const files = (
+    await fs.readdir(novelsDir)
+  ).filter(file =>
+    file.endsWith(".txt")
+  );
+
+  return files.map(file => ({
+    params: {
+      slug: file.replace(/\.txt$/, "")
+    }
+  }));
+}
+
+const { slug } = Astro.params;
+
+const filePath = path.join(
+  process.cwd(),
+  "src",
+  "content",
+  "novels",
+  `${slug}.txt`
+);
+
+const raw = await fs.readFile(
+  filePath,
+  "utf-8"
+);
+
+const { data, content } =
+  matter(raw);
+
+const html =
+  AozoraText2Html(content);
+---
+<html lang="ja" id="reader-root" data-theme="light" data-direction="vertical" data-font="sans">
+<head>
+  <meta charset="UTF-8" />
+  <title>{data.title}</title>
+</head>
+
+<body class="h-screen w-screen">
+
+  <ReaderControls
+    slot="controls"
+  />
+
+<Reader
+  title={data.title}
+  author={data.author}
+  updated={data.updated}
+  html={html}
+/>
+
+  <!-- コントローラー部分だけは常に横書き・左から右のルールを強制するスタイル -->
+  <style>
+    .horizontal-forced {
+      writing-mode: horizontal-tb !important;
+      direction: ltr !important;
+    }
+  </style>
+</body>
+</html>
+
+<script>
+
+  import {
+    initReader
+  } from
+    "../../components/ReaderClient.js";
+
+  initReader();
+</script>

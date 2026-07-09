@@ -1,0 +1,38 @@
+  <!-- 設定コントローラー (画面上部に固定する例) -->
+<div 
+  id="config-menu" 
+  class="fixed top-4 left-4 right-4 z-50 flex flex-wrap gap-4 bg-white/90 p-4 rounded-xl shadow-md text-sm text-slate-700 horizontal-forced transform transition-all duration-300 -translate-y-full opacity-0 pointer-events-none"
+>
+  <!-- 🏠 追加：トップページに戻るリンクボタン -->
+  <a 
+    href={import.meta.env.BASE_URL}
+    class="flex items-center gap-1 px-3 py-1 bg-slate-200 hover:bg-slate-300 text-slate-800 font-medium rounded transition-colors duration-150 decoration-none"
+  >
+    <span>←</span> ホーム
+  </a>
+    <!-- 文字サイズ -->
+    <div class="flex items-center gap-2">
+      <button id="btn-zoom-out" class="px-3 py-1 bg-slate-200 rounded">-A</button>
+      <span id="zoom-val">100%</span>
+      <button id="btn-zoom-in" class="px-3 py-1 bg-slate-200 rounded">+A</button>
+    </div>
+
+    <!-- 配色（テーマ） -->
+    <select id="select-theme" class="border p-1 rounded">
+      <option value="light">明るい</option>
+      <option value="dark">ダーク</option>
+      <option value="sepia">セピア（紙風）</option>
+    </select>
+
+    <!-- フォント -->
+    <select id="select-font" class="border p-1 rounded">
+      <option value="sans">ゴシック体</option>
+      <option value="serif">明朝体</option>
+    </select>
+
+    <!-- 縦書き / 横書き -->
+    <select id="select-direction" class="border p-1 rounded">
+      <option value="vertical">縦書き</option>
+      <option value="horizontal">横書き</option>
+    </select>
+  </div>

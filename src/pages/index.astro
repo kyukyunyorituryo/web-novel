@@ -1,0 +1,243 @@
+---
+import fs from "node:fs/promises";
+import path from "node:path";
+import matter from "gray-matter";
+import "../styles/global.css";
+import Layout from "../components/Layout.astro";
+import { siteConfig } from "../config/site";
+// サイト共通設定
+const site = siteConfig
+
+const base = import.meta.env.BASE_URL;
+
+const novelsDir = path.join(
+  process.cwd(),
+  "src",
+  "content",
+  "novels"
+);
+
+const entries = await fs.readdir(
+  novelsDir,
+  { withFileTypes: true }
+);
+
+const novels = [];
+
+for (const entry of entries) {
+
+  // 単体TXT
+  if (entry.isFile() &&
+      entry.name.endsWith(".txt")) {
+
+    const raw = await fs.readFile(
+      path.join(novelsDir, entry.name),
+      "utf-8"
+    );
+
+    const { data } = matter(raw);
+
+    novels.push({
+      slug: encodeURIComponent(
+        entry.name.replace(/\.txt$/, "")
+      ),
+      title:
+        data.title ??
+        entry.name.replace(/\.txt$/, ""),
+      author:
+        data.author ??
+        "作者不明",
+updated: data.updated
+  ? new Date(data.updated)
+      .toLocaleString(
+        site.locale,
+        {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        }
+      )
+  : "",
+      description:
+        data.description ?? "",
+        tags: data.tags ?? [],
+      type: "single"
+    });
+  }
+
+  // 連載形式
+  if (entry.isDirectory()) {
+
+    const novelJsonPath = path.join(
+      novelsDir,
+      entry.name,
+      "novel.json"
+    );
+
+    try {
+
+      const meta = JSON.parse(
+        await fs.readFile(
+          novelJsonPath,
+          "utf-8"
+        )
+      );
+
+      novels.push({
+        slug: encodeURIComponent(
+          entry.name
+        ),
+        title:
+          meta.title ??
+          entry.name,
+        author:
+          meta.author ??
+          "作者不明",
+        updated:
+          meta.updated ?? "",
+        description:
+          meta.description ?? "",
+        type: "series"
+      });
+
+    } catch {}
+  }
+}
+
+novels.sort((a, b) =>
+  String(b.updated)
+    .localeCompare(
+      String(a.updated)
+    )
+);
+---
+
+<Layout
+  title="小説一覧"
+  description="小説一覧"
+  ogpimage=""
+>
+
+<div class="max-w-5xl mx-auto px-4 py-8">
+
+  <header class="mb-8">
+    <h1 class="text-4xl font-bold">
+      小説一覧
+    </h1>
+
+    <p class="mt-2 text-slate-500">
+      公開中の作品一覧
+    </p>
+  </header>
+
+  <div class="space-y-4">
+
+    {
+      novels.map((novel) => (
+
+        <article
+          class="
+            bg-white
+            rounded-2xl
+            shadow-sm
+            border
+            border-slate-200
+            p-6
+            transition-all
+            hover:shadow-lg
+            hover:-translate-y-1
+          "
+        >
+
+          <h2
+            class="
+              text-2xl
+              font-bold
+              mb-3
+            "
+          >
+            <a
+              href={`${base}books/${novel.slug}`}
+              class="
+                hover:text-blue-600
+                transition-colors
+              "
+            >
+              {novel.title}
+            </a>
+          </h2>
+
+          <div
+            class="
+              flex
+              flex-wrap
+              gap-4
+              text-sm
+              text-slate-500
+              mb-4
+            "
+          >
+            <span>
+              作者：{novel.author}
+            </span>
+
+            {novel.updated && (
+              <span>
+                更新：
+                {novel.updated}
+              </span>
+            )}
+          </div>
+
+          {novel.description && (
+            <p
+              class="
+                text-slate-700
+                leading-7
+                mb-4
+              "
+            >
+              {novel.description}
+            </p>
+          )}
+
+          {novel.tags?.length > 0 && (
+            <div
+              class="
+                flex
+                flex-wrap
+                gap-2
+              "
+            >
+              {
+                novel.tags.map(tag => (
+                  <span
+                    class="
+                      px-3
+                      py-1
+                      text-xs
+                      font-medium
+                      rounded-full
+                      bg-slate-100
+                      text-slate-600
+                    "
+                  >
+                    {tag}
+                  </span>
+                ))
+              }
+            </div>
+          )}
+
+        </article>
+
+      ))
+    }
+
+  </div>
+
+</div>
+
+</Layout>
