@@ -19,6 +19,26 @@ Astroで青空文庫形式やWeb小説を快適に閲覧するためのテーマ
 * ⚡ Astroによる高速な静的サイト生成
 
 ---
+# サンプルページ
+
+https://web-novel-evp.pages.dev/
+
+
+# Quick Start
+
+```
+# リポジトリノクローン
+git clone git@github.com:kyukyunyorituryo/web-novel.git
+cd capsule-x
+
+# dependenciesのインストール
+npm install
+
+# Start dev server
+npm run dev
+```
+Open http://localhost:4321 in your browser.
+
 
 # ディレクトリ構成
 

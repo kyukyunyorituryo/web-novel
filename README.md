@@ -62,18 +62,27 @@ Supports many Aozora Bunko features including:
 - Unicode conversion
 
 ---
+# sample page
 
-# Installation
+https://web-novel-evp.pages.dev/
+
+---
+
+
+# Quick Start
 
 ```bash
-npm create astro@latest
-```
+# Clone the repository
+git clone git@github.com:kyukyunyorituryo/web-novel.git
+cd capsule-x
 
-Install the theme.
+# Install dependencies
+npm install
 
-```bash
-npm install astro-novel-reader
+# Start dev server
+npm run dev
 ```
+Open http://localhost:4321 in your browser.
 
 ---
 
