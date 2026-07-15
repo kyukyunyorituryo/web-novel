@@ -7,8 +7,8 @@ import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://kyukyunyorituryo.github.io',
-  base: '/webnovel/',
+  site: 'https://web-novel-evp.pages.dev',
+  base: '/',
 
   vite: {
     plugins: [tailwindcss()]
