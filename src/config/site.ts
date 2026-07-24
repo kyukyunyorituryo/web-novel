@@ -10,7 +10,13 @@ export const siteConfig = {
     github: "https://github.com/username/theme",
     x: "https://x.com/username"
   },
-
+  // Google Analytics
+  analytics: {
+    google: {
+      enabled: true,
+      id: "G-J8FW91ELEL",
+    },
+  },
   reader: {
     defaultTheme: "light",
     defaultFont: "sans",
@@ -19,4 +25,5 @@ export const siteConfig = {
   },
   twitter: "@99nyorituryo",
   icon: "/twitter.jpg"
+  
 };
